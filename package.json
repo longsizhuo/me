@@ -30,7 +30,7 @@
     "axios": "^1.20.0",
     "char-anime": "^0.2.0",
     "fra": "^0.0.4",
-    "i18next": "^26.0.8",
+    "i18next": "^26.7.2",
     "l2d-widget": "0.1.2",
     "maath": "^0.10.8",
     "motion": "^12.23.12",
@@ -39,7 +39,7 @@
     "react-dom": "^19.1.1",
     "react-i18next": "^17.0.4",
     "react-intersection-observer": "^10.0.3",
-    "react-router-dom": "^7.18.4",
+    "react-router-dom": "^7.18.8",
     "react-tilt": "^1.0.2",
     "react-vertical-timeline-component": "^4.0.0",
     "tailwindcss": "^4.3.3",
@@ -50,8 +50,8 @@
     "@types/react": "^19.2.14",
     "@types/react-dom": "^19.2.3",
     "@types/react-vertical-timeline-component": "^3.3.6",
-    "@typescript-eslint/eslint-plugin": "^8.59.0",
-    "@typescript-eslint/parser": "^8.59.0",
+    "@typescript-eslint/eslint-plugin": "^8.76.0",
+    "@typescript-eslint/parser": "^8.76.0",
     "@vitejs/plugin-react": "^6.0.1",
     "eslint": "^9.34.0",
     "eslint-plugin-react": "^7.37.5",
@@ -60,6 +60,6 @@
     "globals": "^17.5.0",
     "prettier": "^3.8.3",
     "typescript": "^6.0.3",
-    "vite": "^8.1.6"
+    "vite": "^8.1.7"
   }
 }

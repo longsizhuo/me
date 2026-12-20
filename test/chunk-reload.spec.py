@@ -32,7 +32,6 @@ from pathlib import Path
 
 REPO = Path(__file__).resolve().parent.parent
 DIST = REPO / "dist"
-PORT = 8796
 
 
 class SpaHandler(http.server.SimpleHTTPRequestHandler):
@@ -50,12 +49,12 @@ class SpaHandler(http.server.SimpleHTTPRequestHandler):
 
 def serve():
     os.chdir(DIST)
-    httpd = http.server.HTTPServer(("127.0.0.1", PORT), functools.partial(SpaHandler))
+    httpd = http.server.HTTPServer(("127.0.0.1", 0), functools.partial(SpaHandler))
     threading.Thread(target=httpd.serve_forever, daemon=True).start()
     return httpd
 
 
-async def run_case(pw, *, always_fail):
+async def run_case(pw, port, *, always_fail):
     """返回 (分片请求次数, 导航是否已停止, 页面文字)。"""
     html = (DIST / "index.html").read_text()
     browser = await pw.chromium.launch()
@@ -79,7 +78,7 @@ async def run_case(pw, *, always_fail):
     await page.route("**/assets/AlbumAdmin-*.js", handle)
     try:
         # commit 而不是 networkidle：自动刷新会打断导航，networkidle 永远等不到。
-        await page.goto(f"http://127.0.0.1:{PORT}/admin?tab=album", wait_until="commit", timeout=15000)
+        await page.goto(f"http://127.0.0.1:{port}/admin?tab=album", wait_until="commit", timeout=15000)
     except Exception:
         pass  # 被刷新打断是预期内的
 
@@ -96,10 +95,10 @@ async def main():
     from playwright.async_api import async_playwright
 
     failures = []
-    serve()
+    server = serve()
     async with async_playwright() as pw:
         # 场景一：只失败一次 —— 真实的部署错位。刷新后新分片就在了。
-        blocked, settled, body = await run_case(pw, always_fail=False)
+        blocked, settled, body = await run_case(pw, server.server_port, always_fail=False)
         if not settled:
             failures.append("部署错位场景：导航次数仍在增长，说明陷入了刷新循环")
         if "这个面板加载出错" in body:
@@ -108,13 +107,16 @@ async def main():
             failures.append("部署错位场景：刷新后没有回到相册面板")
 
         # 场景二：一直失败 —— 分片是真的坏了，不是版本错位。
-        blocked, settled, body = await run_case(pw, always_fail=True)
+        blocked, settled, body = await run_case(pw, server.server_port, always_fail=True)
         if not settled:
             failures.append("持续失败场景：无限刷新（这正是第一版的 bug）")
         if blocked > 2:
             failures.append(f"持续失败场景：分片被请求 {blocked} 次，应当最多 2 次（首次 + 一次刷新）")
         if "这个面板加载出错" not in body:
             failures.append("持续失败场景：应当降级为一句错误提示，而不是空白或持续刷新")
+
+    server.shutdown()
+    server.server_close()
 
     if failures:
         for f in failures:

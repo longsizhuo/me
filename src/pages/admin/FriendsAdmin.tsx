@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useState, type FormEvent } from "react";
 import {
   createFriend,
   deleteFriend,
@@ -58,7 +58,7 @@ export default function FriendsAdmin() {
     setActionError(null);
   };
 
-  const submit = async (e: React.FormEvent) => {
+  const submit = async (e: FormEvent) => {
     e.preventDefault();
     if (!form.name.trim() || !form.url.trim()) {
       setActionError("name 和 url 必填");

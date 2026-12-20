@@ -5,7 +5,7 @@ import { useTranslation } from "react-i18next";
 import { styles } from "../styles";
 import { SectionWrapper } from "../hoc";
 import { fadeIn, textVariant } from "../utils/motion.ts";
-import { fetchFriends, type Friend } from "../api/friends";
+import { fetchFriends } from "../api/friends";
 
 interface FriendLink {
   name: string;
