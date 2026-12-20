@@ -13,15 +13,15 @@ These notes explain the folder structure and major components of the site. They 
 - `Hero.jsx` – landing section with animated canvas and intro text
 - `About.jsx` – short bio, skills and interests
 - `Experience.jsx` – chronological timeline of work and study
-- `Tech.jsx` – grid of technology logos
+- `openinvest/` – the scroll-driven owl, eye tracking and feather engraving
 - `Works.jsx` – portfolio case studies
 - `Contact.jsx` / `ContactAdvanced.jsx` – contact forms. The advanced version sends email via EmailJS *and* posts to the API for persistence
-- `canvas/` – reusable three.js scenes such as stars and rotating balls
+- `canvas/` – the Earth and stars, loaded when the contact section approaches
 - other components are named after their sections (e.g., Navbar, Footer)
 
 ### Other src folders
 - `config/` – API base URL and EmailJS configuration
-- `constants/` – navigation links, services list and other static data
+- `constants/` – navigation links
 - `hoc/` – higher‑order helpers like `SectionWrapper` that add animations and anchors
 - `hook/` – custom React hooks (e.g., `useCharMetrics` for text animation)
 - `utils/` – assorted utilities and animation helpers
@@ -30,8 +30,14 @@ These notes explain the folder structure and major components of the site. They 
 Each page section is wrapped by `SectionWrapper`, providing intersection-based reveal animations and in-page anchors. Three.js scenes are rendered by components under `canvas/` using `@react-three/fiber`. The contact forms use EmailJS; when the backend is available they also save submissions via REST.
 
 ## Development
-- `npm run dev` – start the development server
-- `npm run build` – build production assets
+Use Node 24 and the pnpm version pinned in `package.json`.
+
+- `pnpm install --frozen-lockfile` – install dependencies
+- `pnpm dev` – start the development server
+- `pnpm lint`, `pnpm tsc` and `pnpm test` – run ESLint 10, type checks and unit tests
+- `pnpm build` – build production assets
+- `python3 test/playground.spec.py` and `python3 test/openinvest-canvas.spec.py` – check initial requests, the owl and the playground on the production build with Playwright Chromium
+- `python3 test/mascot.spec.py` – check Live2D interactions, idle rendering and pauses with the public CDN model. Run this when updating `l2d-widget`, since the frame limiter uses its Cubism 2 render loop.
 - The API base URL defaults to `http://localhost:8181` in dev and `https://me.longsizhuo.com` in production. Override it with `.env.local` containing `VITE_API_BASE_URL`.
 
 ## Photo album

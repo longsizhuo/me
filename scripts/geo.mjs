@@ -163,12 +163,12 @@ export const SHELL_STYLE =
   `body{background:#050816;margin:0}` +
   `.js .geo-shell{display:none}` +
   `.geo-loading{display:none}` +
-  `.js .geo-loading{display:block;width:28px;height:28px;margin:45vh auto 0;border-radius:50%;` +
+  `.js .geo-loading{display:block;width:28px;height:28px;position:fixed;top:45vh;inset-inline:0;margin:0 auto;border-radius:50%;` +
   `border:3px solid rgba(145,94,255,.25);border-top-color:#915eff;animation:geo-spin .9s linear infinite}` +
   `@keyframes geo-spin{to{transform:rotate(360deg)}}` +
   `@media (prefers-reduced-motion:reduce){.js .geo-loading{animation:none}}` +
   `.geo-shell{max-width:760px;margin:0 auto;padding:3rem 1.5rem;color:#aaa6c3;` +
-  `font-family:Inter,system-ui,sans-serif;line-height:1.8}` +
+  `font-family:"Inter Variable",Inter,system-ui,sans-serif;line-height:1.8}` +
   `.geo-shell h1{color:#f7f8f8;font-size:2rem;margin:0 0 .5rem}` +
   `.geo-shell h2{color:#f7f8f8;font-size:1.25rem;margin:2.5rem 0 .75rem}` +
   `.geo-shell h3{color:#f7f8f8;font-size:1rem;margin:1.5rem 0 .25rem}` +

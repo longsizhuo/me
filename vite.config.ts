@@ -23,7 +23,7 @@ export default defineConfig({
       // *when* Earth/Stars are actually dynamically imported.
       resolveDependencies: (_filename, deps, { hostType }) =>
         hostType === "html"
-          ? deps.filter((dep) => !/vendor-three|\/(Earth|Stars|Ball|Computers)-/.test(dep))
+          ? deps.filter((dep) => !/vendor-three|\/(Earth|Stars)-/.test(dep))
           : deps,
     },
     rolldownOptions: {
@@ -39,7 +39,9 @@ export default defineConfig({
           // just to get react-dom's copy of scheduler. Pin it (and react itself,
           // and use-sync-external-store, which zustand pulls in for fiber) to
           // their own chunk so they can never be absorbed into vendor-three.
-          if (/node_modules\/(scheduler|react-is|react-dom|react|use-sync-external-store)\//.test(id)) {
+          // MUI and drei also share Babel helpers (e.g. extends). An eager
+          // import of even one helper from vendor-three loads the whole chunk.
+          if (/node_modules\/(@babel\/runtime\/helpers|scheduler|react-is|react-dom|react|use-sync-external-store)\//.test(id)) {
             return "vendor-react";
           }
           if (id.includes("three") || id.includes("@react-three") || id.includes("maath")) {

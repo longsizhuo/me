@@ -1,4 +1,5 @@
 import { motion } from "motion/react";
+import useMediaQuery from "@mui/material/useMediaQuery";
 import Card from "@mui/material/Card";
 import { styles } from "../styles";
 import Typography from "@mui/material/Typography";
@@ -14,6 +15,8 @@ const profileLarge = imageUrl(PROFILE_KEY, { width: 912 });
 
 const Hero = () => {
   const { t } = useTranslation();
+  // Keep this breakpoint in sync with the flex row. A CSS-hidden img would still download.
+  const showPortrait = useMediaQuery("(min-width: 900px)");
   const [giggle, setGiggle] = useState(false);
 
   return (
@@ -94,38 +97,37 @@ const Hero = () => {
         </div>
 
         {/* Right Side - Profile Picture */}
-        <Card
-          sx={{
-            // 900–1200px 屏幕窄，照片缩到 340px 给文字留地方；更宽时保持原来的 500 / 640px
-            width: { xs: "100%", md: "340px", lg: "500px", xl: "640px" },
-            height: "auto",
-            boxShadow: 20,
-            borderRadius: "20px",
-            overflow: "hidden",
-            transition: "transform 0.2s",
-            flexShrink: 0,
-            // 手机上不显示照片；从 900px（MUI md）起显示，并且和文字左右并排（上面的 min-[900px]:flex-row）。
-            // 原来要到 1280px 才并排，900–1280px 之间照片排在文字下面、被挤出首屏
-            display: { xs: "none", md: "block" },
-            "&:hover": {
-              transform: "scale(1.05)",
-              boxShadow: 12,
-            },
-          }}
-          className="flex justify-center items-center"
-        >
-          <img
-            src={profileSmall}
-            srcSet={`${profileSmall} 500w, ${profileLarge} 912w`}
-            // 卡片宽度：xl 640px / lg 500px / md 340px（和上面 Card 的 width 对应）
-            sizes="(min-width: 1536px) 640px, (min-width: 1200px) 500px, 340px"
-            width={912}
-            height={1269}
-            alt="Sizhuo Long"
-            fetchPriority="high"
-            style={{ width: "100%", height: "auto", objectFit: "cover" }}
-          />
-        </Card>
+        {showPortrait && (
+          <Card
+            sx={{
+              // 900–1200px 屏幕窄，照片缩到 340px 给文字留地方；更宽时保持原来的 500 / 640px
+              width: { xs: "100%", md: "340px", lg: "500px", xl: "640px" },
+              height: "auto",
+              boxShadow: 20,
+              borderRadius: "20px",
+              overflow: "hidden",
+              transition: "transform 0.2s",
+              flexShrink: 0,
+              "&:hover": {
+                transform: "scale(1.05)",
+                boxShadow: 12,
+              },
+            }}
+            className="flex justify-center items-center"
+          >
+            <img
+              src={profileSmall}
+              srcSet={`${profileSmall} 500w, ${profileLarge} 912w`}
+              // 卡片宽度：xl 640px / lg 500px / md 340px（和上面 Card 的 width 对应）
+              sizes="(min-width: 1536px) 640px, (min-width: 1200px) 500px, 340px"
+              width={912}
+              height={1269}
+              alt="Sizhuo Long"
+              fetchPriority="high"
+              style={{ width: "100%", height: "auto", objectFit: "cover" }}
+            />
+          </Card>
+        )}
       </div>
 
       <div className="absolute bottom-10 w-full flex justify-center items-center">

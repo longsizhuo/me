@@ -1,6 +1,6 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
-import { motion } from "motion/react";
+import { motion, useInView } from "motion/react";
 import { useTranslation } from "react-i18next";
 import { SectionWrapper } from "../hoc";
 import { styles } from "../styles";
@@ -16,11 +16,11 @@ import { fetchLatest, type LatestPhoto } from "../api/album";
 const TILE_CLASS =
   "shrink-0 w-[200px] sm:w-[240px] aspect-4/3 rounded-2xl overflow-hidden bg-tertiary";
 
-function PhotoTile({ photo }: { photo: LatestPhoto }) {
+function PhotoTile({ photo, near }: { photo: LatestPhoto; near: boolean }) {
   return (
     <div className={TILE_CLASS}>
       <img
-        src={imageUrl(photo.key, { width: 400, fit: "cover" })}
+        src={near ? imageUrl(photo.key, { width: 400, fit: "cover" }) : undefined}
         alt=""
         loading="lazy"
         className="w-full h-full object-cover"
@@ -61,6 +61,8 @@ function StripSkeleton() {
 
 const Album = () => {
   const { t } = useTranslation();
+  const container = useRef<HTMLDivElement>(null);
+  const near = useInView(container, { once: true, margin: "800px 0px" });
   const [photos, setPhotos] = useState<LatestPhoto[] | null>(null);
 
   useEffect(() => {
@@ -88,7 +90,7 @@ const Album = () => {
   }, []);
 
   return (
-    <div className="relative w-full">
+    <div ref={container} className="relative w-full">
       <motion.div variants={textVariant()}>
         <p className={styles.sectionSubText}>{t("album.subtitle")}</p>
         <h2 className={styles.sectionHeadText}>{t("album.title")}</h2>
@@ -109,7 +111,7 @@ const Album = () => {
       {photos !== null && (
         <div className="flex gap-4 overflow-x-auto mt-10 pb-2">
           {photos.map((photo) => (
-            <PhotoTile key={photo.id} photo={photo} />
+            <PhotoTile key={photo.id} photo={photo} near={near} />
           ))}
           <ViewAllCard />
         </div>

@@ -2,6 +2,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import i18n from "../i18n";
 import { cdnUrl } from "../content";
+import { paceMascot } from "./mascotFrames";
 
 // 看板娘初音，从老博客 longsizhuo.github.io 搬过来：同一个 Live2D Cubism 2 模型，
 // 贴图从 2048 的 PNG 压成 1024 的 WebP，整个模型 976KB → 478KB，放在 R2（cdn.longsizhuo.com/live2d/miku/）。
@@ -260,23 +261,32 @@ const Live2DMascot = () => {
       const stopDrag = makeDraggable(box, canvas, onTap);
 
       // 模型加载完、淡入之后打个招呼
+      let stopFrames = () => {};
+      let welcomeTimer: ReturnType<typeof setTimeout> | undefined;
       widget.l2d.on("loaded", () => {
-        setTimeout(() => say(pick(LINES.welcome)), 1500);
+        if (cancelled) {
+          return;
+        }
+        stopFrames = paceMascot(widget.l2d, box);
+        welcomeTimer = setTimeout(() => say(pick(LINES.welcome)), 1500);
       });
 
       // 每隔一会儿说一句一言；正在说别的话、或者标签页在后台时跳过这一轮
       const tipTimer = setInterval(async () => {
-        if (document.visibilityState !== "visible" || Date.now() < bubbleUntil.current) {
+        if (document.hidden || Date.now() < bubbleUntil.current ||
+            box.style.opacity === "0" || getComputedStyle(box).visibility === "hidden") {
           return;
         }
         const text = await fetchHitokoto();
-        if (text) {
+        if (text && !cancelled) {
           say(text);
         }
       }, TIP_INTERVAL);
 
       cleanup = () => {
         clearInterval(tipTimer);
+        clearTimeout(welcomeTimer);
+        stopFrames();
         stopDrag();
         void widget.destroy();
       };

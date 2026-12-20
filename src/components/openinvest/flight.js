@@ -1,6 +1,5 @@
 import { watch } from "./gaze.js";
 import { blueprint } from "./blueprint.js";
-import wildUrl from "../../assets/openinvest/wild.webp";
 import { flare } from "./glints.js";
 import { pose, wingbeat } from "./wing.js";
 import { drawSky } from "./sky.js";
@@ -39,7 +38,7 @@ function paint(ctx, paper, wild, layers, photo, ink, time) {
   ctx.restore();
 }
 
-export function mountFlight(canvas, paper) {
+export function mountFlight(canvas, paper, wild) {
   const ctx = canvas.getContext("2d");
   if (!ctx) return;
   const owl = canvas.parentElement;
@@ -47,8 +46,8 @@ export function mountFlight(canvas, paper) {
   const section = sky.parentElement;
   const field = document.createElement("canvas");
   sky.prepend(field);
-  const wild = new Image();
-  wild.src = wildUrl;
+  const economical = navigator.connection?.saveData || navigator.deviceMemory <= 4 || navigator.hardwareConcurrency <= 4;
+  const maxWidth = Math.min(paper.naturalWidth, economical ? 1536 : W);
   let ready = false, live = true, frame = 0;
   let material = "", resized = true;
 
@@ -63,6 +62,7 @@ export function mountFlight(canvas, paper) {
   if (typeof OffscreenCanvas !== "undefined" && typeof Worker !== "undefined") {
     try {
       worker = new Worker(new URL("./drawing.worker.js", import.meta.url), { type: "module" });
+      worker.postMessage({ width: maxWidth, economical });
       worker.onmessage = ({ data }) => {
         layers = data;
         material = "";
@@ -81,7 +81,7 @@ export function mountFlight(canvas, paper) {
       gaze.sample(now, false, false);
       return;
     }
-    const width = Math.min(W, Math.round(span * Math.max(1.4, devicePixelRatio)));
+    const width = Math.min(maxWidth, Math.round(span * Math.max(1.4, devicePixelRatio)));
     const height = Math.round(width * H / W);
     if (resized || canvas.width !== width || canvas.height !== height) {
       resized = false;

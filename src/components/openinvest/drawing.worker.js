@@ -5,11 +5,12 @@ const W=2060,H=763, {sin,cos,PI,pow,abs,sqrt,min,max}=Math
 const tau=2*PI, ink='#061736', mist='#92d6ff', snow='#e6faff', azure='#378dfc'
 const mix=(a,b,u)=>a+(b-a)*u
 const plumes=[]
-function etch(print=false){
+function etch(width, economical, print=false){
  let seed=1216
  const rand=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296}
  const jitter=()=>rand()+rand()-1
- const image=new OffscreenCanvas(W,H), c=image.getContext('2d')
+ const image=new OffscreenCanvas(width,Math.round(H*width/W)), c=image.getContext('2d')
+ c.scale(width/W,image.height/H)
  c.lineJoin='round';c.lineCap='round'
  const shape=(p,color,alpha=1)=>{
    if(!print){c.fillStyle=color;c.globalAlpha=alpha;c.fill(p);return}
@@ -46,7 +47,7 @@ function etch(print=false){
    const b=bend*u+z*breadth*profile
    return [x+t*dx+nx*b,y+t*dy+ny*b]
   }
-  const seg=max(14,Math.floor(sqrt(L)*1.45))
+  const seg=max(14,Math.floor(sqrt(L)*(economical?1:1.45)))
   function rail(z,t0=0,t1=1,slant=0,p=new Path2D()){
    for(let j=0;j<=seg;j++){
     const t=mix(t0,t1,j/seg), l=z+slant*(j/seg-.5)
@@ -78,7 +79,9 @@ function etch(print=false){
    }
   }
   const tr=c.getTransform()
-  if(!print)plumes.push({x:tr.a*x+tr.e, y, dx:tr.a*dx, dy, u:tr.a*nx, v:ny, bend, breadth, power, phase:rand()})
+  // The moving glints use plate coordinates, independent of raster resolution.
+  const scale=width/W
+  if(!print)plumes.push({x:(tr.a*x+tr.e)/scale, y, dx:tr.a*dx/scale, dy, u:tr.a*nx/scale, v:ny, bend, breadth, power, phase:rand()})
   line(rail(.02,.13,.995),snow,.54*power,1.45)
   line(rail(-.05,.24,.84),azure,.65*power,1.15)
   line(rail(.97,.05,.998),snow,.73*power,1.25)
@@ -204,7 +207,10 @@ function etch(print=false){
 
 // Etching each feather takes tens of thousands of strokes. Do this only
 // once, off the scroll thread, and transfer both layers without copying.
-const engraving = etch().transferToImageBitmap()
-const outline = etch(true).transferToImageBitmap()
-self.postMessage({ engraving, outline, plumes }, [engraving, outline])
-self.close()
+self.onmessage = ({data: {width, economical}}) => {
+  const engraving = etch(width, economical).transferToImageBitmap()
+  const outline = etch(width, economical, true).transferToImageBitmap()
+  const highlights = economical ? plumes.filter((_, i) => i % 2 === 0) : plumes
+  self.postMessage({ engraving, outline, plumes: highlights }, [engraving, outline])
+  self.close()
+}

@@ -1,4 +1,3 @@
-/* eslint-env browser */
 import React, { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import type { ProjectOverlayProps } from "./TYPE";

@@ -59,8 +59,55 @@ def check(browser, width, height, dpr):
     print(f"OK {width} x {height} at {dpr}x")
 
 
+def check_static(browser):
+    page = browser.new_page(viewport={"width": 390, "height": 844}, reduced_motion="reduce")
+    page.route("**/*", serve)
+    paths = []
+    page.on("request", lambda req: paths.append(urlsplit(req.url).path))
+    page.goto("https://site.test/#openinvest")
+    page.wait_for_function("document.querySelector('.oi-flight img')?.naturalWidth === 1152")
+    assert not page.locator(".oi-eyes").count()
+    assert not any("/wild-" in path or "/flight-" in path or "/drawing.worker-" in path for path in paths)
+    page.keyboard.press("Shift+D")
+    page.wait_for_function("document.querySelector('.oi-flight canvas').width > 300")
+    page.keyboard.press("Escape")
+    page.wait_for_function("document.querySelector('.oi-flight canvas').width === 0")
+    page.close()
+    print("OK reduced motion and static mesh")
+
+
+def check_fallback(browser):
+    page = browser.new_page(viewport={"width": 390, "height": 844})
+    # Simulate a browser declining the AVIF source before fetching an image.
+    page.add_init_script("""const set = Element.prototype.setAttribute;
+        Element.prototype.setAttribute = function (key, value) {
+            if (this instanceof HTMLSourceElement && value === 'image/avif') value = 'image/unsupported';
+            return set.call(this, key, value);
+        }""")
+    page.route("**/*", serve)
+    page.goto("https://site.test/#about")
+    page.wait_for_selector(".oi-flight[data-follow]")
+    assert not page.locator(".oi-trigger").is_visible()
+    page.wait_for_function("""[...document.querySelectorAll('.oi-sky img')].every(
+        img => img.currentSrc.endsWith('.webp') && img.naturalWidth === 1152)""")
+    scroll(page, 0)
+    page.wait_for_selector(".oi-eyes", state="visible")
+    page.set_viewport_size({"width": 1126, "height": 900})
+    scroll(page, 0)
+    # The original WebP paper layer is one pixel wider than the photograph.
+    page.wait_for_function("""[...document.querySelectorAll('.oi-sky img')].every(
+        (img, i) => img.currentSrc.endsWith('.webp') && img.naturalWidth === [2061, 2060][i])""")
+    page.wait_for_selector(".oi-eyes", state="visible")
+    assert page.locator(".oi-eyes").count() == 1
+    assert page.locator(".oi-trigger").is_visible()
+    page.close()
+    print("OK WebP fallback, direct links, reverse scroll and resize")
+
+
 with sync_playwright() as playwright:
     chromium = playwright.chromium.launch(args=["--enable-unsafe-swiftshader"])
     for size in [(1126, 900, 2), (1440, 900, 1), (390, 844, 3)]:
         check(chromium, *size)
+    check_static(chromium)
+    check_fallback(chromium)
     chromium.close()

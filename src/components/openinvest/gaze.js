@@ -1,3 +1,9 @@
+// The rig always uses 2060 × 763 coordinates, including on a smaller source.
+function samplePatch(ctx, source, x, y, w, h, ...target) {
+  const sx = source.naturalWidth / 2060, sy = source.naturalHeight / 763;
+  ctx.drawImage(source, x * sx, y * sy, w * sx, h * sy, ...target);
+}
+
 // Isolate the cool sky reflections in the upper 12 pixels of both eyes.
 // The unlit pupil and amber iris have almost no blue. Sample the local
 // photograph once, after decode, rather than moving its highlights with the pupil.
@@ -7,7 +13,7 @@ function cornealLight(source) {
   strip.height = 12;
   const ctx = strip.getContext("2d");
   if (!ctx) return null;
-  ctx.drawImage(source, 941, 335, strip.width, strip.height, 0, 0, strip.width, strip.height);
+  samplePatch(ctx, source, 941, 335, strip.width, strip.height, 0, 0, strip.width, strip.height);
   let pixels;
   try {
     pixels = ctx.getImageData(0, 0, strip.width, strip.height);
@@ -147,7 +153,7 @@ export function watch(owl, source, wake) {
         ctx.quadraticCurveTo(0, seam + 4, -27, seam - 5);
         ctx.closePath();
         ctx.clip();
-        ctx.drawImage(source, cx - 16 - sign * 4, 289, 32, 26, -27, -20, 54, 40);
+        samplePatch(ctx, source, cx - 16 - sign * 4, 289, 32, 26, -27, -20, 54, 40);
         const fold = ctx.createLinearGradient(0, seam - 12, 0, seam);
         fold.addColorStop(0, "#21152800");
         fold.addColorStop(1, "#21152899");

@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useInView } from "motion/react";
 import { useTranslation } from "react-i18next";
 import useMediaQuery from "@mui/material/useMediaQuery";
@@ -7,17 +7,51 @@ import ArrowOutwardIcon from "@mui/icons-material/ArrowOutward";
 
 import { lensOn } from "../play/events";
 import brand from "../../i18n/openinvest.json";
+import preview from "../../assets/openinvest/paper-preview.webp";
 import paper from "../../assets/openinvest/paper.webp";
+import paperAvif from "../../assets/openinvest/paper.avif";
+import smallPaper from "../../assets/openinvest/paper-small.webp";
+import smallPaperAvif from "../../assets/openinvest/paper-small.avif";
+import wild from "../../assets/openinvest/wild.webp";
+import wildAvif from "../../assets/openinvest/wild.avif";
+import smallWild from "../../assets/openinvest/wild-small.webp";
+import smallWildAvif from "../../assets/openinvest/wild-small.avif";
 import wordmark from "../../assets/openinvest/wordmark.svg";
 import "./openinvest.css";
 
 function Owl({ zh }: { zh: boolean }) {
+  const [near, setNear] = useState(false);
+  const compact = useMediaQuery("(max-width: 600px), (max-height: 480px)");
   const image = useRef<HTMLImageElement>(null);
+  const photo = useRef<HTMLImageElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
 
   const quiet = useMediaQuery("(prefers-reduced-motion: reduce), (forced-colors: active)");
 
   useEffect(() => {
+    // Native lazy loading reaches well beyond the hero. Keep a small paper
+    // preview until the first scroll, including restored positions and links.
+    const start = () => {
+      const top = image.current!.getBoundingClientRect().top;
+      if (top <= innerHeight || (scrollY > 0 && top <= innerHeight + 450)) {
+        setNear(true);
+        stop();
+      }
+    };
+    function stop() {
+      window.removeEventListener("scroll", start);
+      window.removeEventListener("resize", start);
+    }
+    window.addEventListener("scroll", start, { passive: true });
+    window.addEventListener("resize", start);
+    start();
+    return stop;
+  }, []);
+
+  useEffect(() => {
+    if (!near) {
+      return;
+    }
     const poster = image.current!;
     const plate = canvas.current!;
     if (quiet) {
@@ -52,54 +86,49 @@ function Owl({ zh }: { zh: boolean }) {
     let active = true;
     let dispose: (() => void) | undefined;
 
-    // A deep link can skip the entire flight. Start on either side of
-    // the threshold so the engraving is present even when entering at #about.
-    const start = () => {
-      if (poster.getBoundingClientRect().top > window.innerHeight + 160) {
-        return;
-      }
-      window.removeEventListener("scroll", start);
-      window.removeEventListener("resize", start);
-      poster.loading = "eager";
-      Promise.all([import("./flight.js"), poster.decode()])
-        .then(([{ mountFlight }]) => {
-          if (active) {
-            dispose = mountFlight(plate, poster);
-          }
-        })
-        .catch(() => {
-          // Keep the paper image if the optional animation failed to load.
-        });
-    };
-    window.addEventListener("scroll", start, { passive: true });
-    window.addEventListener("resize", start);
-    start();
+    const photograph = photo.current!;
+    Promise.all([import("./flight.js"), poster.decode()])
+      .then(([{ mountFlight }]) => {
+        if (active) {
+          dispose = mountFlight(plate, poster, photograph);
+        }
+      })
+      .catch(() => {
+        // Keep the paper image if the optional animation failed to load.
+      });
 
     return () => {
       active = false;
-      window.removeEventListener("scroll", start);
-      window.removeEventListener("resize", start);
       dispose?.();
     };
-  }, [quiet]);
+  }, [near, quiet, compact]);
 
   return (
     <div className="oi-sky">
       <div className="oi-flight" aria-hidden="true">
-        <img
-          ref={image}
-          src={paper}
-          width={2060}
-          height={763}
-          loading="lazy"
-          decoding="async"
-          fetchPriority="low"
-          alt=""
-          draggable="false"
-        />
+        <picture>
+          {near && <source type="image/avif" srcSet={compact ? smallPaperAvif : paperAvif} />}
+          <img
+            ref={image}
+            src={near ? (compact ? smallPaper : paper) : preview}
+            width={2060}
+            height={763}
+            decoding="async"
+            fetchPriority={near ? "auto" : "low"}
+            alt=""
+            draggable="false"
+          />
+        </picture>
         <canvas ref={canvas} />
       </div>
       <button type="button" className="oi-trigger" aria-label={zh ? "让雪鸮起飞" : "Launch the owl"} />
+      {/* Decode both layers in parallel. Only the canvas displays the photo. */}
+      {near && !quiet && (
+        <picture hidden>
+          <source type="image/avif" srcSet={compact ? smallWildAvif : wildAvif} />
+          <img ref={photo} src={compact ? smallWild : wild} decoding="async" alt="" />
+        </picture>
+      )}
     </div>
   );
 }

@@ -1,5 +1,5 @@
-import React, { useEffect, useState } from "react";
-import { motion } from "motion/react";
+import React, { useEffect, useRef, useState } from "react";
+import { motion, useInView } from "motion/react";
 import { useTranslation } from "react-i18next";
 
 import { styles } from "../styles";
@@ -27,6 +27,8 @@ const FALLBACK_LINKS: FriendLink[] = [
 
 const Friends = () => {
   const { t } = useTranslation();
+  const container = useRef<HTMLDivElement>(null);
+  const near = useInView(container, { once: true, margin: "800px 0px" });
   const [links, setLinks] = useState<FriendLink[] | null>(null);
 
   useEffect(() => {
@@ -63,7 +65,7 @@ const Friends = () => {
         {t("friends.description")}
       </motion.p>
 
-      <div className="mt-10 flex flex-wrap gap-5">
+      <div ref={container} className="mt-10 flex flex-wrap gap-5">
         {shown.map((link, index) => (
           <motion.a
             key={link.url}
@@ -74,7 +76,7 @@ const Friends = () => {
             className="bg-tertiary p-5 rounded-2xl hover:bg-black-100 transition-colors duration-200 group flex items-center gap-4 min-w-[280px]"
           >
             <img
-              src={link.img}
+              src={near ? link.img : undefined}
               alt={link.name}
               loading="lazy"
               className="w-14 h-14 rounded-full object-cover shrink-0"

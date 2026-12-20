@@ -30,7 +30,7 @@ const AlbumList = lazyWithReload("AlbumList", () => import("./pages/AlbumList"))
 const AlbumDetail = lazyWithReload("AlbumDetail", () => import("./pages/AlbumDetail"));
 const AlbumAdmin = lazyWithReload("AlbumAdmin", () => import("./pages/AlbumAdmin"));
 const Admin = lazyWithReload("Admin", () => import("./pages/Admin"));
-// 单独指向具体模块，绝不能经过 ./canvas 或 ./components 这两个 barrel —— 否则
+// 单独指向具体模块，避免经过 ./components 入口 —— 否则
 // three.js 又会被拖回入口图（见 src/components/index.ts 顶部的注释）。
 const StarsCanvas = lazyWithReload("Stars", () => import("./components/canvas/Stars"));
 
@@ -87,7 +87,7 @@ function Analytics() {
   return null;
 }
 
-// 页面级兜底：区块级 boundary（canvas、Lottie）没接住的错误最终会冒泡到这里，
+// 页面级兜底：区块级 boundary（canvas）没接住的错误最终会冒泡到这里，
 // 渲染一段可读文字而不是让整个 React root 被卸载、页面全黑。
 function PageErrorFallback() {
   return (

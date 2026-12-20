@@ -102,15 +102,30 @@ def check(browser, width, height, touch=False):
     page = browser.new_page(viewport={"width": width, "height": height}, has_touch=touch, is_mobile=touch)
     page.route("**/*", serve)
     errors = []
+    requests = []
+    page.on("request", lambda r: requests.append(urlsplit(r.url)))
     page.on("pageerror", lambda exc: errors.append(str(exc)))
     page.set_default_timeout(10000)
     page.goto("https://longsizhuo.com/" + ("zh" if touch else "en"))
     page.wait_for_selector(".play-trigger")
-    assert not page.evaluate("performance.getEntriesByType('resource').some(e=>/\\/(Lens|Gravity|Playground)-/.test(e.name))")
+    # HTML preload tags alone cannot reveal eager imports of shared helpers.
+    page.evaluate("document.fonts.ready")
+    eager = ("vendor-three-", "Earth-", "Stars-", "flight-", "wild-", "drawing.worker-", "Lens-", "Gravity-", "Playground-")
+    for url in requests:
+        name = Path(url.path).name
+        assert not name.startswith(eager), url
+        assert not name.startswith("paper-") or name.startswith("paper-preview-"), url
+        assert url.hostname not in ("fonts.googleapis.com", "fonts.gstatic.com"), url
+    assert any("IMG_2862" in url.path for url in requests) == (width >= 900)
+    assert any("inter-latin-wght-normal" in url.path for url in requests)
     assert page.evaluate("document.documentElement.scrollWidth<=innerWidth")
     launch(page, "owl", touch)
     page.wait_for_selector(".oi-eyes", state="visible")
     page.wait_for_timeout(850)
+    sources = page.locator(".oi-sky img").evaluate_all("imgs => imgs.map(img => [img.currentSrc, img.naturalWidth])")
+    assert len(sources) == 2
+    for url, pixels in sources:
+        assert url.endswith(".avif") and pixels == (1152 if touch else 2060), sources
     check_iris_light(page)
     if touch:
         page.tap(".oi-trigger")

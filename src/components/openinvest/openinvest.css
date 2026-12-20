@@ -59,7 +59,8 @@
   position: fixed;
 }
 
-.oi-flight > * {
+.oi-flight > *,
+.oi-flight picture > img {
   display: block;
   position: absolute;
   inset: 0;

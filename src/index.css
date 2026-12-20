@@ -1,6 +1,3 @@
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Poppins:wght@100;200;300;400;500;600;700;800;900&display=swap')
-layer(base);
-
 @import 'tailwindcss';
 /* v4 自动检测会跳过 node_modules：char-anime 的 bg-gray-700 / bg-violet-* / file:* / lg:* 等类只能显式扫描 */
 @source "../node_modules/char-anime/dist";
@@ -71,7 +68,7 @@ layer(base);
  */
 @layer base {
   * {
-    font-family: "Inter", "Poppins", sans-serif;
+    font-family: "Inter Variable", "Poppins", sans-serif;
     scroll-behavior: smooth;
     color-scheme: dark;
   }

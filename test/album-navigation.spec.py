@@ -76,6 +76,8 @@ def check(browser):
     photos = page.locator("#album").locator("..").locator("img")
     photos.first.wait_for()
     assert photos.count() == 2
+    page.wait_for_function("""[...document.querySelectorAll('[data-component="album"] img')]
+        .every(img => img.complete && img.naturalWidth > 0)""")
     assert writes == [("POST", "/api/admin/albums/test-album/photos"), ("PATCH", "/api/admin/albums/test-album")]
     assert not errors, errors
     print("通过 ✓ 批量上传、封面设置、相册列表、详情和首页照片条")
