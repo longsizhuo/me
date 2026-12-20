@@ -65,6 +65,39 @@ def throw_piece(page, touch):
         page.mouse.up()
 
 
+def check_iris_light(page):
+    # Look down so both upper irises are exposed. Compare the region just
+    # under each brow with the lit outer iris, avoiding the moving pupil.
+    page.evaluate("""() => {
+        const b = document.querySelector('.oi-trigger').getBoundingClientRect();
+        window.dispatchEvent(new PointerEvent('pointermove', {
+          pointerType: 'pen', clientX: b.left + b.width * .505, clientY: b.bottom + 40
+        }));
+    }""")
+    page.wait_for_timeout(300)
+    samples = page.locator(".oi-eyes").evaluate("""eyes => {
+        const plate = document.querySelector('.oi-flight canvas');
+        const crop = document.createElement('canvas');
+        crop.width = 200; crop.height = 56;
+        const ctx = crop.getContext('2d');
+        ctx.drawImage(plate, -941, -322, 2060, 763);
+        ctx.drawImage(eyes, 0, 0, 200, 56);
+        function brightness(x, y) {
+          const data = ctx.getImageData(x - 1, y - 1, 3, 3).data;
+          let total = 0;
+          for (let i=0; i<data.length; i+=4) {
+            total += .2126 * data[i] + .7152 * data[i+1] + .0722 * data[i+2];
+          }
+          return total / 9;
+        }
+        return [-1, 1].map(sign => [
+          brightness(100 + sign * 52, 18), brightness(100 + sign * 69, 31)
+        ]);
+    }""")
+    for shadow, iris in samples:
+        assert iris > 60 and shadow < iris * .55, (shadow, iris)
+
+
 def check(browser, width, height, touch=False):
     page = browser.new_page(viewport={"width": width, "height": height}, has_touch=touch, is_mobile=touch)
     page.route("**/*", serve)
@@ -78,6 +111,7 @@ def check(browser, width, height, touch=False):
     launch(page, "owl", touch)
     page.wait_for_selector(".oi-eyes", state="visible")
     page.wait_for_timeout(850)
+    check_iris_light(page)
     if touch:
         page.tap(".oi-trigger")
     else:
