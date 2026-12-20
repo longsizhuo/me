@@ -180,6 +180,7 @@ export function wingbeat(source,schedule){
  surface.style.cssText='inset:auto;top:'+((1-CH/H)*50)+'%;left:'+((1-CW/W)*50)+'%;width:'+100*CW/W+'%;height:'+100*CH/H+'%;display:none'
  let gl,draw,coat='',disabled=false
  function rest(){
+   delete surface.dataset.draws
    surface.style.display='none'
    source.style.opacity=''
  }
@@ -209,6 +210,7 @@ export function wingbeat(source,schedule){
      const id=String(p)
      draw(source,state,repaint || id!==coat)
      coat=id
+     if(gl && !surface.dataset.draws) surface.dataset.draws='1'
      surface.style.display='block'
      source.style.opacity='0'
      return true

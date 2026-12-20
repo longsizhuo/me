@@ -3,7 +3,6 @@ import Album from "./Album";
 import ContactAdvanced from "./ContactAdvanced";
 import { ErrorBoundary } from "./ErrorBoundary";
 import Experience from "./Experience";
-import { GlobalLottieBackground } from "./GlobalLottieBackground";
 import Hero from "./Hero";
 import Navbar from "./Navbar";
 import Works from "./Works";
@@ -19,7 +18,6 @@ export {
   ContactAdvanced,
   ErrorBoundary,
   Experience,
-  GlobalLottieBackground,
   Hero,
   Navbar,
   Works,

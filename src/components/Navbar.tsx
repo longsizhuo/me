@@ -2,6 +2,7 @@ import React, { useEffect, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 
+import Launcher from "./play/Launcher";
 import { styles } from "../styles";
 import { navLinks } from "../constants";
 import { menu, close } from "../assets";
@@ -44,7 +45,7 @@ const Navbar = () => {
       }`}
     >
       <div className="w-full flex justify-between items-center max-w-7xl mx-auto">
-        <div className="flex items-center gap-3">
+        <div className="play-brand flex items-center gap-3">
           <Link
             to="/"
             className="flex items-center gap-2"
@@ -65,11 +66,12 @@ const Navbar = () => {
           >
             {i18n.language === "en" ? "中文" : "EN"}
           </button>
+          {isHome && <Launcher closeMenu={() => setToggle(false)} />}
         </div>
 
         {/* Desktop nav：10 个链接和名字需要足够的横向空间，1280px（xl）起才铺开，更窄用下面的汉堡菜单。
             原来从 640px（sm）就铺开，900–1100px 时名字被挤成两行、语言按钮被挤变形 */}
-        <ul className="list-none hidden xl:flex flex-row gap-4 lg:gap-6 items-center">
+        <ul className="list-none hidden xl:flex flex-row gap-4 min-[1400px]:gap-6 items-center">
           {isHome &&
             navLinks.map((nav) => (
               <li

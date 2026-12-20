@@ -19,7 +19,7 @@ const Hero = () => {
   return (
     // 至少一屏高、内容比屏幕高时跟着变高（原来固定 h-screen + 内容绝对定位，小屏上文字会溢出到下一屏、压住滚动提示）。
     // svh = 手机浏览器地址栏展开时的可见高度，滚动提示不会被地址栏挡住
-    <section className="relative w-full min-h-svh mx-auto">
+    <section data-component="Hero" className="relative w-full min-h-svh mx-auto overflow-x-clip">
       {/* pb-32：给底部的滚动提示留位置 */}
       <div
         className={`pt-[120px] pb-32 max-w-7xl mx-auto ${styles.paddingX} flex flex-col min-[900px]:flex-row items-start gap-5 justify-between`}
@@ -35,16 +35,16 @@ const Hero = () => {
           <div>
             <h1 className={`${styles.heroHeadText} text-white`}>
               {t("hero.greeting")}{" "}
-              <motion.span
-                className="text-[#915EFF]"
+              <motion.button type="button"
+                className="play-name text-[#915EFF]"
                 style={{ display: "inline-block", cursor: "pointer" }}
                 animate={
                   giggle
                     ? {
-                        x: Math.random() * 400 - 200,
+                        x: (Math.random() - .5) * Math.min(340, window.innerWidth * .32),
                         y: Math.random() * 200 - 100,
                         rotate: Math.random() * 360,
-                        scale: 2,
+                        scale: window.innerWidth < 640 ? 1.15 : 1.6,
                       }
                     : { x: 0, y: 0, rotate: 0, scale: 1 }
                 }
@@ -53,7 +53,7 @@ const Hero = () => {
                 onAnimationComplete={() => setGiggle(false)}
               >
                 {t("hero.name")}
-              </motion.span>
+              </motion.button>
             </h1>
             <div className={`${styles.heroSubText} mt-2 text-white-100`}>
               <p className="text-[16px] sm:text-[20px] text-secondary leading-[30px] max-w-xl">

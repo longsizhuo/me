@@ -45,9 +45,8 @@ export default defineConfig({
           if (id.includes("three") || id.includes("@react-three") || id.includes("maath")) {
             return "vendor-three";
           }
-          if (id.includes("@mui") || id.includes("@emotion")) {
-            return "vendor-mui";
-          }
+          // Let Vite split the playground's MUI dialogs and menu from the
+          // components needed at startup.
           if (id.includes("node_modules/motion")) {
             return "vendor-motion";
           }

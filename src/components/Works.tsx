@@ -39,7 +39,7 @@ const GitHubProjectCard = ({
 
   return (
     // w-full sm:w-auto：小屏上卡片占满一行但不超出屏幕（flex 子项默认会被长内容撑宽）
-    <motion.div onClick={onClick} variants={fadeIn("up", "", index * 0.5, 0.75)} className="w-full sm:w-auto">
+    <motion.div data-fall-card="" onClick={onClick} variants={fadeIn("up", "", index * 0.5, 0.75)} className="w-full sm:w-auto">
       <Tilt
         options={{ max: 45, scale: 0.9, speed: 450 }}
         className="bg-tertiary p-5 rounded-2xl sm:w-[360px] w-full cursor-pointer"
@@ -88,7 +88,7 @@ interface StaticProject {
 }
 
 const StaticProjectCard = ({ index, project }: { index: number; project: StaticProject }) => (
-  <motion.div variants={fadeIn("up", "", index * 0.5, 0.75)} className="w-full sm:w-auto">
+  <motion.div data-fall-card="" variants={fadeIn("up", "", index * 0.5, 0.75)} className="w-full sm:w-auto">
     <Tilt
       options={{ max: 45, scale: 0.9, speed: 450 }}
       className="bg-tertiary p-5 rounded-2xl sm:w-[360px] w-full"

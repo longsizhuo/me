@@ -265,3 +265,8 @@ layer(base);
   overflow: hidden;
   text-overflow: ellipsis;
 }
+
+/* Keep the existing fixed controls clear of active interactions. */
+html[data-play] :is(.site-mascot,.site-scroll-top) { visibility:hidden; pointer-events:none; }
+@media (prefers-reduced-motion: reduce) { .play-name { transform: none !important; } }
+@media (max-width:360px) { nav .play-brand { gap: 6px; } nav .play-brand p { font-size:16px; } }

@@ -9,7 +9,6 @@ import {
   ContactAdvanced,
   ErrorBoundary,
   Experience,
-  GlobalLottieBackground,
   Hero,
   Navbar,
   Works,
@@ -146,9 +145,6 @@ function HomePage() {
       <a href="#openinvest" className="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-50 focus:px-4 focus:py-2 focus:bg-tertiary focus:text-white focus:rounded-lg">
         Skip to content
       </a>
-      <ErrorBoundary label="lottie-background">
-        <GlobalLottieBackground />
-      </ErrorBoundary>
       <div className="bg-hero-pattern bg-cover bg-no-repeat bg-center">
         <Navbar />
         <Hero />

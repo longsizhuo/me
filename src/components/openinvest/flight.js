@@ -1,3 +1,5 @@
+import { watch } from "./gaze.js";
+import { blueprint } from "./blueprint.js";
 import wildUrl from "../../assets/openinvest/wild.webp";
 import { flare } from "./glints.js";
 import { pose, wingbeat } from "./wing.js";
@@ -56,6 +58,7 @@ export function mountFlight(canvas, paper) {
     }
   }
   const rig = wingbeat(canvas, schedule);
+  const gaze = watch(owl, wild, schedule);
   let worker, layers;
   if (typeof OffscreenCanvas !== "undefined" && typeof Worker !== "undefined") {
     try {
@@ -70,11 +73,14 @@ export function mountFlight(canvas, paper) {
     }
   }
 
-  function render() {
+  function render(now) {
     frame = 0;
     const bounds = sky.getBoundingClientRect();
     const span = owl.offsetWidth;
-    if (!span || (bounds.top > innerHeight && !owl.hasAttribute("data-follow"))) return;
+    if (!span || (bounds.top > innerHeight && !owl.hasAttribute("data-follow"))) {
+      gaze.sample(now, false, false);
+      return;
+    }
     const width = Math.min(W, Math.round(span * Math.max(1.4, devicePixelRatio)));
     const height = Math.round(width * H / W);
     if (resized || canvas.width !== width || canvas.height !== height) {
@@ -92,13 +98,15 @@ export function mountFlight(canvas, paper) {
     const eye = bounds.top + bounds.height * 350 / H;
     const run = Math.max(1, Math.min(.67 * distance, innerHeight - eye - offset));
     const arrive = (innerHeight - eye) / run;
-    const beat = clamp((arrive - .10) / .90);
+    const past = offset / distance;
+    const inspect = document.documentElement.hasAttribute("data-lens");
+    const flight = gaze.sample(now, arrive >= .83 && past < .035 && !document.documentElement.hasAttribute("data-play"), ready && !inspect && past < .01);
+    const beat = flight?.beat ?? clamp((arrive - .10) / .90);
     const state = pose(beat);
     const show = ease(-.09, .24, arrive);
-    const photo = ready ? ease(.12, .52, beat) : 0;
+    const photo = ready ? (flight ? 1 : ease(.12, .52, beat)) : 0;
 
     // The engraving trails the section and thins out behind the project text.
-    const past = offset / distance;
     const ink = ease(.004, .205, past) * (layers ? 1 : .78);
     const settle = ease(.22, .76, past);
     const lift = -span * (.068 * state.drive + .035 * (1 - show));
@@ -111,19 +119,19 @@ export function mountFlight(canvas, paper) {
     owl.toggleAttribute("data-follow", follow);
     const phase = Math.max(0, past - .21);
     const wide = ease(580, 1040, innerWidth);
-    const x = settle * ((.09 + .08 * wide) * innerWidth + .022 * span * Math.sin(phase));
+    const x = (flight?.dx ?? 0) + settle * ((.09 + .08 * wide) * innerWidth + .022 * span * Math.sin(phase));
     const top = lift + glide + (follow ? bounds.top : 0);
     // Leave the eyes in the empty space next to the headings. The text
     // starts lower, so taper the line work towards the tail.
     const restingTop = Math.min(225, Math.max(126 + wide * 41, innerHeight * .18 + 54 * wide))
       + 14 * Math.sin(phase * 1.45) - bounds.height / 2;
-    const y = top + (restingTop - top) * settle;
-    const bank = 1.4 * state.drive - 1.7 * state.up + settle * 3 * Math.sin(phase * 1.3);
+    const y = (flight?.dy ?? 0) + top + (restingTop - top) * settle;
+    const bank = (flight?.angle ?? 0) + 1.4 * state.drive - 1.7 * state.up + settle * 3 * Math.sin(phase * 1.3);
     const restingScale = Math.min(innerWidth * (1.05 - .16 * wide), innerHeight * 1.5, 1360) / span;
-    const zoom = scale + settle * (restingScale - scale);
+    const zoom = (scale + settle * (restingScale - scale)) * (flight?.size ?? 1);
     owl.style.transform = `translate3d(${x}px,${y}px,0) rotate(${bank}deg) scale(${zoom})`;
     const strength = 1 - (.60 - .05 * wide) * ease(.22, .43, past);
-    owl.style.opacity = String(show * (1 - .44 * ink) * strength);
+    owl.style.opacity = String(show * (1 - .44 * ink) * strength * (flight?.alpha ?? 1));
     field.style.transform = `translateY(${-50 + (1 - show) * 9 + settle * 23}%)`;
 
     // Soften lines under the title, then let them reappear in the margins.
@@ -135,10 +143,11 @@ export function mountFlight(canvas, paper) {
 
     // After the transition move the cached engraving with transforms only.
     const clock = Math.min(past, .55);
-    const stamp = [photo, ink, ink ? clock : 0].join("/");
+    const stamp = [inspect, photo, ink, ink ? clock : 0].join("/");
     const repaint = material !== stamp;
     if (repaint) {
       paint(ctx, paper, wild, layers, photo, ink, 4 + clock * 4);
+      if (inspect && !follow) blueprint(ctx);
       material = stamp;
     }
     rig.render(beat, state, repaint);
@@ -153,6 +162,8 @@ export function mountFlight(canvas, paper) {
   canvas.addEventListener("contextrestored", invalidate);
   field.addEventListener("contextrestored", invalidate);
   window.addEventListener("pageshow", invalidate);
+  window.addEventListener("play:lens", schedule);
+  window.addEventListener("play:mode", schedule);
   resize.observe(sky);
   wild.decode().then(() => { ready = true; schedule(); }).catch(() => {});
   window.addEventListener("scroll", schedule, { passive: true });
@@ -172,6 +183,9 @@ export function mountFlight(canvas, paper) {
     worker?.terminate();
     layers?.engraving.close();
     layers?.outline.close();
+    window.removeEventListener("play:lens", schedule);
+    window.removeEventListener("play:mode", schedule);
+    gaze.dispose();
     rig.destroy();
     field.remove();
     canvas.width = 0;

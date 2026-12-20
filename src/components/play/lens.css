@@ -1,0 +1,99 @@
+.lens {
+  position: fixed;
+  inset: 0;
+  z-index: 2147483600;
+  pointer-events: none;
+  overflow: hidden;
+  color: #8affdb;
+  background-image:
+    linear-gradient(#7eafff0d 1px, transparent 1px), linear-gradient(90deg, #7eafff0d 1px, transparent 1px);
+  background-size: 24px 24px;
+}
+.lens-section,
+.lens-tag {
+  font-family: ui-monospace, "SFMono-Regular", Consolas, monospace;
+}
+html[data-lens] :is([data-component], #openinvest, footer) {
+  outline: 1px dashed #75efdf99;
+  outline-offset: -1px;
+}
+html[data-lens]
+  :is(
+    h1,
+    h2,
+    h3,
+    section a,
+    section p,
+    section img,
+    section form,
+    [data-github-stats],
+    [data-github-pins],
+    .oi-flight:not([data-follow])
+  ) {
+  outline: 1px solid #85b9fe55;
+  outline-offset: -1px;
+}
+html[data-lens] .oi-flight[data-follow] {
+  opacity: 0.07 !important;
+}
+html[data-lens] section {
+  cursor: crosshair;
+}
+html[data-lens] .oi-sky {
+  pointer-events: auto;
+}
+.lens-section,
+.lens-box,
+.lens-tag {
+  position: absolute;
+  left: 0;
+  top: 0;
+}
+.lens-section,
+.lens-tag {
+  font-size: 11px;
+  line-height: 16px;
+  padding: 3px 8px;
+  border-radius: 4px;
+  background: #113038;
+  color: #9af8e1;
+  white-space: pre;
+  max-width: calc(100vw - 12px);
+  text-overflow: ellipsis;
+  overflow: hidden;
+}
+.lens-tag {
+  background: #75f7d2;
+  color: #031623;
+  font-weight: 700;
+  z-index: 3;
+}
+.lens-box {
+  outline: 1px solid #6bffd7;
+  background: #6bffd70c;
+  border-style: solid;
+  border-color: #43dcb237;
+  z-index: 2;
+}
+.lens-box i {
+  position: absolute;
+  width: 7px;
+  height: 7px;
+  background: #071827;
+  border: 1px solid #81ffdc;
+  left: -4px;
+  top: -4px;
+}
+.lens-box i:nth-child(2),
+.lens-box i:nth-child(4) {
+  left: auto;
+  right: -4px;
+}
+.lens-box i:nth-child(3),
+.lens-box i:nth-child(4) {
+  top: auto;
+  bottom: -4px;
+}
+html[data-lens] .oi-trigger:focus-visible {
+  outline: none;
+}

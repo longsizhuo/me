@@ -187,3 +187,21 @@ body:has(.oi-feature[data-in-view], [data-github-visible]) .site-mascot {
     border: 1px solid LinkText;
   }
 }
+
+.oi-trigger {
+  height: 100%;
+  display: block;
+  position: absolute;
+  inset: 0;
+  width: var(--span);
+  margin: auto;
+  pointer-events: auto;
+  touch-action: pan-y pinch-zoom;
+  cursor: pointer;
+  border-radius: 45%;
+  background: transparent;
+  -webkit-tap-highlight-color: transparent;
+}
+.oi-trigger:focus-visible { outline: 2px solid #b29bff; outline-offset: 6px; }
+.oi-flight[data-follow] + .oi-trigger { visibility: hidden; pointer-events: none; }
+html[data-lens] .oi-trigger { pointer-events: none; }

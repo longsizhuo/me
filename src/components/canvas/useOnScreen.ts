@@ -22,3 +22,25 @@ export function useOnScreen(ref: RefObject<Element | null>) {
 
   return onScreen;
 }
+
+// Inspector mode only needs a new 3D frame when the camera moves. A modal
+// game or a hidden page should not keep the Earth and star field spinning.
+export function useSceneMotion() {
+  const [moving, setMoving] = useState(false);
+  useEffect(() => {
+    const quiet = matchMedia("(prefers-reduced-motion: reduce)");
+    const root = document.documentElement;
+    const check = () => setMoving(!quiet.matches && !document.hidden && !root.hasAttribute("data-play"));
+    const observer = new MutationObserver(check);
+    observer.observe(root, { attributes: true, attributeFilter: ["data-play"] });
+    document.addEventListener("visibilitychange", check);
+    quiet.addEventListener("change", check);
+    check();
+    return () => {
+      observer.disconnect();
+      document.removeEventListener("visibilitychange", check);
+      quiet.removeEventListener("change", check);
+    };
+  }, []);
+  return moving;
+}

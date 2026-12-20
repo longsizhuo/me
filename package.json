@@ -33,6 +33,7 @@
     "i18next": "^26.7.2",
     "l2d-widget": "0.1.2",
     "maath": "^0.10.8",
+    "matter-js": "0.20.0",
     "motion": "^12.23.12",
     "postcss": "^8.5.31",
     "react": "^19.1.1",
@@ -47,6 +48,7 @@
   },
   "devDependencies": {
     "@eslint/js": "^9.34.0",
+    "@types/matter-js": "0.20.2",
     "@types/react": "^19.2.14",
     "@types/react-dom": "^19.2.3",
     "@types/react-vertical-timeline-component": "^3.3.6",
