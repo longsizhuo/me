@@ -36,3 +36,30 @@ Each page section is wrapped by `SectionWrapper`, providing intersection-based r
 
 ## Deployment
 The project builds to static files suitable for any static host. The optional backend for contact form submissions should be reachable at the configured API base URL.
+
+### Daily GitHub updates
+
+About and Projects share a public snapshot at `/github-profile.json`. The
+[refresh script](scripts/public-github.mjs) uses public GitHub data without a
+token. It updates the JSON and the local build cache without rebuilding the site.
+If GitHub is unavailable, the last good snapshot stays live.
+
+The [systemd user units](scripts/systemd/) run daily at 07:00 Beijing time,
+catch up after downtime, and retry failures twice at 20-minute intervals.
+They assume a checkout at `~/me`, a deployed `dist/` directory, and Node
+24.14.0 under NVM. Adjust `WorkingDirectory` and `ExecStart` for another host.
+
+Run these commands from the checkout as the user who owns the site.
+
+```sh
+install -d "$HOME/.config/systemd/user"
+install -m 644 scripts/systemd/me-github-profile.service scripts/systemd/me-github-profile.timer "$HOME/.config/systemd/user/"
+systemctl --user daemon-reload
+systemctl --user enable --now me-github-profile.timer
+systemctl --user start me-github-profile.service
+systemctl --user list-timers --all me-github-profile.timer
+```
+
+For unattended operation, check that `loginctl show-user "$USER" -p Linger`
+reports `Linger=yes`. Inspect the latest run with
+`journalctl --user -u me-github-profile.service -n 20`.

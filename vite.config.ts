@@ -2,9 +2,11 @@ import react from "@vitejs/plugin-react";
 import { defineConfig } from "vite";
 // @ts-expect-error scripts/ 是纯 ESM，没有类型声明；只在构建期跑。
 import { geo } from "./scripts/geo.mjs";
+// @ts-expect-error Build-only ESM plugin, like geo above.
+import { githubProfile } from "./scripts/public-github.mjs";
 
 export default defineConfig({
-  plugins: [react(), geo()],
+  plugins: [react(), geo(), githubProfile()],
   assetsInclude: ["**/*.HEIC", "**/*.heic"],
   server: {
     host: "0.0.0.0",

@@ -14,6 +14,7 @@ import {
   Navbar,
   Works,
 } from "./components";
+import OpenInvest from "./components/openinvest/OpenInvest";
 import Education from "./components/Education";
 import Honors from "./components/Honors";
 import Writing from "./components/Writing";
@@ -37,7 +38,14 @@ const StarsCanvas = lazyWithReload("Stars", () => import("./components/canvas/St
 function ScrollToTop() {
   const { pathname } = useLocation();
   useEffect(() => {
-    window.scrollTo(0, 0);
+    // React replaces the static shell, so restore an incoming section link
+    // after mount. The browser still handles same-page anchor clicks.
+    const target = document.getElementById(window.location.hash.slice(1));
+    if (target) {
+      target.scrollIntoView({ behavior: "instant" });
+    } else {
+      window.scrollTo(0, 0);
+    }
   }, [pathname]);
   return null;
 }
@@ -135,7 +143,7 @@ function LangRoute({ lang }: { lang: Lang }) {
 function HomePage() {
   return (
     <div className="relative z-0 bg-primary">
-      <a href="#about" className="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-50 focus:px-4 focus:py-2 focus:bg-tertiary focus:text-white focus:rounded-lg">
+      <a href="#openinvest" className="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-50 focus:px-4 focus:py-2 focus:bg-tertiary focus:text-white focus:rounded-lg">
         Skip to content
       </a>
       <ErrorBoundary label="lottie-background">
@@ -145,6 +153,7 @@ function HomePage() {
         <Navbar />
         <Hero />
       </div>
+      <OpenInvest />
       <About />
       <Album />
       <Experience />

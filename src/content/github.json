@@ -1,0 +1,85 @@
+{
+  "updatedAt": "2026-12-20T15:38:31.116Z",
+  "stats": {
+    "followers": 138,
+    "publicRepos": 51,
+    "contributions": 3202
+  },
+  "repos": [
+    {
+      "name": "involutionhell",
+      "description": "A website of study resource, full-open-source. 内卷地狱网站仓库",
+      "url": "https://github.com/InvolutionHell/involutionhell",
+      "homepageUrl": "https://involutionhell.com/",
+      "avatar": "https://avatars.githubusercontent.com/u/231702765?s=160",
+      "openGraphImageUrl": "https://opengraph.githubassets.com/1/InvolutionHell/involutionhell",
+      "stargazerCount": 168,
+      "forkCount": 45,
+      "languages": [
+        "MDX",
+        "TypeScript",
+        "JavaScript"
+      ]
+    },
+    {
+      "name": "hello-algo",
+      "description": "《Hello 算法》：动画图解、一键运行的数据结构与算法教程。支持简中、繁中、English、日本語，提供 Python, Java, C++, C, C#, JS, Go, Swift, Rust, Ruby, Kotlin, TS, Dart 等代码实现",
+      "url": "https://github.com/krahets/hello-algo",
+      "homepageUrl": "https://www.hello-algo.com/",
+      "avatar": "https://avatars.githubusercontent.com/u/26993056?s=160",
+      "openGraphImageUrl": "https://opengraph.githubassets.com/1/krahets/hello-algo",
+      "stargazerCount": 133421,
+      "forkCount": 15593,
+      "languages": [
+        "Python",
+        "C",
+        "Java"
+      ]
+    },
+    {
+      "name": "hermes-agent",
+      "description": "The agent that grows with you",
+      "url": "https://github.com/NousResearch/hermes-agent",
+      "homepageUrl": "https://hermesagent.com/",
+      "avatar": "https://avatars.githubusercontent.com/u/134168893?s=160",
+      "openGraphImageUrl": "https://opengraph.githubassets.com/1/NousResearch/hermes-agent",
+      "stargazerCount": 274764,
+      "forkCount": 62787,
+      "languages": [
+        "Python",
+        "TypeScript",
+        "JavaScript"
+      ]
+    },
+    {
+      "name": "BossZhiPin_Job_Search",
+      "description": "BOSS直聘自动打招呼工具——自动过滤非相关岗位",
+      "url": "https://github.com/longsizhuo/BossZhiPin_Job_Search",
+      "homepageUrl": "",
+      "avatar": "https://avatars.githubusercontent.com/u/114939201?s=160",
+      "openGraphImageUrl": "https://opengraph.githubassets.com/1/longsizhuo/BossZhiPin_Job_Search",
+      "stargazerCount": 224,
+      "forkCount": 29,
+      "languages": [
+        "Python",
+        "TypeScript",
+        "Shell"
+      ]
+    },
+    {
+      "name": "openInvest",
+      "description": "Research-grade investment decision engine for AI agents: isolated multi-agent committee, auditable verdicts, backtests with lookahead protection, published negative results",
+      "url": "https://github.com/longsizhuo/openInvest",
+      "homepageUrl": "https://openinvest.involutionhell.com/",
+      "avatar": "https://avatars.githubusercontent.com/u/114939201?s=160",
+      "openGraphImageUrl": "https://opengraph.githubassets.com/1/longsizhuo/openInvest",
+      "stargazerCount": 148,
+      "forkCount": 21,
+      "languages": [
+        "Python",
+        "HTML",
+        "JavaScript"
+      ]
+    }
+  ]
+}

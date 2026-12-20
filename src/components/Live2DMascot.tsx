@@ -240,6 +240,7 @@ const Live2DMascot = () => {
         cleanup = () => void widget.destroy();
         return;
       }
+      box.classList.add("site-mascot");
       setContainer(box);
 
       // 点她：做个小动作、说句话；2 秒内连点 4 下就摇头抗议

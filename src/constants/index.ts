@@ -20,6 +20,10 @@ import {
 
 export const navLinks = [
     {
+        id: "openinvest",
+        title: "OpenInvest",
+    },
+    {
         id: "about",
         title: "About",
     },

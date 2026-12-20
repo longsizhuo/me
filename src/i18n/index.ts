@@ -2,6 +2,7 @@ import i18n from "i18next";
 import { initReactI18next } from "react-i18next";
 import en from "./en.json";
 import zh from "./zh.json";
+import openinvest from "./openinvest.json";
 
 export type Lang = "zh" | "en";
 
@@ -36,10 +37,20 @@ function resolveLang(): Lang {
   return "en";
 }
 
+// The CMS replaces zh.json and en.json in full. Keep the feature and its
+// navigation link together even when an older CMS snapshot is published.
+function withOpenInvest(locale: typeof zh | typeof en, lang: Lang) {
+  return {
+    ...locale,
+    nav: { ...locale.nav, openinvest: openinvest.name },
+    openinvest: openinvest[lang],
+  };
+}
+
 i18n.use(initReactI18next).init({
   resources: {
-    en: { translation: en },
-    zh: { translation: zh },
+    en: { translation: withOpenInvest(en, "en") },
+    zh: { translation: withOpenInvest(zh, "zh") },
   },
   lng: resolveLang(),
   fallbackLng: "zh",

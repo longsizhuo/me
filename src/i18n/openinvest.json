@@ -1,0 +1,14 @@
+{
+  "name": "OpenInvest",
+  "repository": "https://github.com/longsizhuo/openInvest",
+  "zh": {
+    "url": "https://openinvest.involutionhell.com/zh/",
+    "description": "我做了一个开源的 AI 投资委员会，专门给自己的投资想法挑错。四个角色的讨论都记在账本里，几个月后还能回头看，哪些理由站得住脚。",
+    "visit": "访问官网"
+  },
+  "en": {
+    "url": "https://openinvest.involutionhell.com/",
+    "description": "I built an open-source AI investment committee to challenge my ideas. It saves all four perspectives in a ledger so I can check my reasoning months later.",
+    "visit": "Visit site"
+  }
+}

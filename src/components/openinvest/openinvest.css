@@ -1,0 +1,189 @@
+.oi-feature {
+  --span: min(84vw, 107svh, 1080px);
+  --bar: 69px;
+  position: relative;
+  isolation: isolate;
+  overflow: clip;
+  min-height: min(920px, 100svh - var(--bar));
+  scroll-margin-top: var(--bar);
+  padding-block: clamp(76px, 10svh, 128px);
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  color: white;
+  text-align: center;
+}
+
+.oi-sky {
+  width: 100%;
+  position: relative;
+  pointer-events: none;
+  user-select: none;
+}
+
+.oi-sky::before,
+.oi-sky > canvas {
+  position: absolute;
+  width: 100%;
+  height: calc(var(--span) * .65);
+  top: 50%;
+  left: 0;
+  transform: translateY(-50%);
+}
+
+.oi-sky::before {
+  content: "";
+  background:
+    radial-gradient(ellipse 46% 47% at 50% 54%, #394ad14a, transparent),
+    radial-gradient(ellipse 35% 25% at 30% 56%, #773ce629, transparent),
+    radial-gradient(ellipse 32% 33% at 70% 43%, #255fe62b, transparent);
+}
+
+/* Reserve the original flight box while the same canvas follows the reader. */
+.oi-sky::after {
+  content: "";
+  display: block;
+  width: var(--span);
+  aspect-ratio: 2060 / 763;
+}
+
+.oi-flight {
+  position: absolute;
+  inset: 0 0 auto;
+  width: var(--span);
+  margin-inline: auto;
+  aspect-ratio: 2060 / 763;
+}
+
+.oi-flight[data-follow] {
+  position: fixed;
+}
+
+.oi-flight > * {
+  display: block;
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+}
+
+.oi-story {
+  position: relative;
+  margin-top: clamp(28px, 4.4svh, 52px);
+  padding-inline: 24px;
+}
+
+.oi-story h2 img {
+  width: clamp(234px, 30vw, 412px);
+  height: auto;
+  margin: auto;
+  filter: brightness(0) invert(1);
+}
+
+.oi-story p {
+  color: #bbb9d2;
+  max-width: 38em;
+  margin: 22px auto 0;
+  font-size: 17px;
+  line-height: 1.75;
+  text-wrap: balance;
+}
+
+.oi-story p:lang(zh) {
+  max-width: 31em;
+}
+
+.oi-links {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 28px;
+  margin-top: 28px;
+}
+
+.oi-links a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  min-height: 46px;
+  font-size: 15px;
+  font-weight: 600;
+  border-radius: 999px;
+  color: #d6d3ed;
+}
+
+.oi-links svg {
+  font-size: 20px;
+}
+
+.oi-links a:first-child {
+  color: var(--color-primary);
+  padding-inline: 23px 19px;
+  background: #efedff;
+}
+
+.oi-links a:first-child:hover {
+  background: #d4ccff;
+}
+
+.oi-links a:last-child:hover {
+  color: white;
+  text-decoration: underline;
+  text-underline-offset: .28em;
+}
+
+.oi-links a:focus-visible {
+  outline: 2px solid #b6a0ff;
+  outline-offset: 5px;
+}
+
+@media (max-width: 767px) {
+  .oi-feature {
+    --span: min(96vw, 122svh);
+    min-height: auto;
+    padding-block: clamp(64px, 10svh, 100px) clamp(84px, 15svh, 156px);
+  }
+
+  .oi-sky::before, .oi-sky > canvas {
+    height: calc(var(--span) * .82);
+  }
+
+  .oi-story p {
+    font-size: 16px;
+    margin-top: 18px;
+    line-height: 1.68;
+  }
+
+  .oi-links {
+    gap: 22px;
+    margin-top: 22px;
+  }
+}
+
+/* The fixed mascot has a transparent 320×400 touch target. Clear the
+   flight path and links without changing its saved drag position. */
+body:has(.oi-feature[data-in-view], [data-github-visible]) .site-mascot {
+  visibility: hidden;
+  pointer-events: none;
+}
+
+@media (max-width: 420px) {
+  body:has(.oi-feature[data-in-view], [data-github-visible]) .site-scroll-top {
+    right: 8px;
+    bottom: 12px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html:has(.oi-feature) {
+    scroll-behavior: auto;
+  }
+}
+
+@media (forced-colors: active) {
+  .oi-links a {
+    border: 1px solid LinkText;
+  }
+}

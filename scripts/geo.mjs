@@ -11,7 +11,7 @@
  * React 挂载时 createRoot 会把它整体替换掉，所以它同时又是首屏加载态
  * 和无 JS 兜底 —— 原来手写的 <noscript> 因此可以删掉，不留两份。
  *
- * 数据源只有 src/i18n/{zh,en}.json：站点本来就用它渲染，
+ * 数据源位于 src/i18n/，和站点渲染共用。
  * .github/workflows/translate.yml 会自动把 zh 的新键翻进 en。
  * 这里一个事实都不复制，否则又多一份会漂移的副本。
  */
@@ -29,6 +29,8 @@ const LINKS = [
   ["小红书", "https://www.xiaohongshu.com/user/profile/5c0b8cc2000000000601e809"],
   ["Steam", "https://steamcommunity.com/id/longsizhuo/"],
 ];
+
+const openinvest = JSON.parse(readFileSync(new URL("../src/i18n/openinvest.json", import.meta.url), "utf8"));
 
 export function loadLocales() {
   const read = (f) => JSON.parse(readFileSync(new URL(`../src/i18n/${f}`, import.meta.url), "utf8"));
@@ -86,6 +88,9 @@ export function renderShell({ zh, en }) {
   const enCur = first(enExperienceItems);
 
   const sections = [
+    `<section id="openinvest"><h2><a href="${esc(openinvest.zh.url)}">${esc(openinvest.name)}</a></h2>` +
+      `<p>${esc(openinvest.zh.description)}</p><a href="${esc(openinvest.repository)}">GitHub</a></section>`,
+
     `<h2>关于</h2><p>${esc(zh.about.description)}</p>`,
 
     section(zh.experience.title, experienceItems, (e) =>
@@ -125,6 +130,7 @@ export function renderShell({ zh, en }) {
     // 英文只给摘要，不镜像全文：标题、meta、JSON-LD 已经带英文别名，
     // 模型跨语言 grounding 没问题，多一份全文只是让首屏白白重一倍。
     `<section lang="en"><h2>English summary</h2><p>${esc(en.hero.bio)}</p><p>${esc(en.about.description)}</p>` +
+      `<p><a href="${esc(openinvest.en.url)}">${esc(openinvest.name)}</a> — ${esc(openinvest.en.description)}</p>` +
       (enCur
         ? `<p>Currently ${esc(enCur.title)} at ${esc(enCur.company)} (${esc(enCur.date)}).</p>`
         : "") +
@@ -239,6 +245,10 @@ export function renderLlmsTxt({ zh, en }) {
     ...educationItems.map((e) => `- 教育：${e.degree}，${e.university}（${e.duration}）`),
     `- Email：${EMAIL}`,
     ``,
+    `## ${openinvest.name}`,
+    openinvest.zh.description,
+    `[${openinvest.zh.visit}](${openinvest.zh.url}) · [GitHub](${openinvest.repository})`,
+    ``,
     ...(experienceItems.length > 0
       ? [
           `## ${zh.experience.title}`,
@@ -262,6 +272,8 @@ export function renderLlmsTxt({ zh, en }) {
     `## English summary`,
     ``,
     en.about.description,
+    ``,
+    `[${openinvest.name}](${openinvest.en.url}) — ${openinvest.en.description}`,
     ``,
     ...enHonorsItems.map((h) => `- ${h.title} — ${h.issuer}, ${h.date}`),
     ``,

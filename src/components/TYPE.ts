@@ -27,15 +27,6 @@ export interface ProjectCardProps {
   onClick: () => void;
 }
 
-export interface ServiceCardProps {
-  index: number;
-  title: string;
-  icon: string;
-  description: string;
-  stars?: number;
-  forks?: number;
-}
-
 export interface LazyImageProps {
   loader: string;
   alt: string;

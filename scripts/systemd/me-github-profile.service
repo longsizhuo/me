@@ -1,0 +1,13 @@
+[Unit]
+Description=Refresh the public GitHub profile on longsizhuo.com
+StartLimitIntervalSec=2h
+StartLimitBurst=3
+
+[Service]
+Type=oneshot
+WorkingDirectory=%h/me
+ExecStart=%h/.nvm/versions/node/v24.14.0/bin/node scripts/public-github.mjs
+TimeoutStartSec=60
+Restart=on-failure
+RestartSec=20min
+NoNewPrivileges=true

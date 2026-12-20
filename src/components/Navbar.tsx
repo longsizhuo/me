@@ -67,7 +67,7 @@ const Navbar = () => {
           </button>
         </div>
 
-        {/* Desktop nav：9 个链接加左边的名字一行要 ~1150px，所以 1280px（xl）起才铺开，更窄用下面的汉堡菜单。
+        {/* Desktop nav：10 个链接和名字需要足够的横向空间，1280px（xl）起才铺开，更窄用下面的汉堡菜单。
             原来从 640px（sm）就铺开，900–1100px 时名字被挤成两行、语言按钮被挤变形 */}
         <ul className="list-none hidden xl:flex flex-row gap-4 lg:gap-6 items-center">
           {isHome &&
@@ -111,7 +111,7 @@ const Navbar = () => {
           <div
             className={`${
               !toggle ? "hidden" : "flex"
-            } p-6 bg-primary/95 backdrop-blur-md border border-white/10 shadow-xl absolute top-20 right-0 mx-4 my-2 min-w-[140px] z-10 rounded-xl`}
+            } max-h-[calc(100dvh-6rem)] overflow-y-auto p-6 bg-primary/95 backdrop-blur-md border border-white/10 shadow-xl absolute top-20 right-0 mx-4 my-2 min-w-[140px] z-10 rounded-xl`}
           >
             <ul className="list-none flex justify-end items-start flex-1 flex-col gap-4">
               {isHome &&
