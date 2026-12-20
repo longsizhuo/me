@@ -34,6 +34,12 @@ Each page section is wrapped by `SectionWrapper`, providing intersection-based r
 - `npm run build` – build production assets
 - The API base URL defaults to `http://localhost:8181` in dev and `https://me.longsizhuo.com` in production. Override it with `.env.local` containing `VITE_API_BASE_URL`.
 
+## Photo album
+
+Sign in to the [album manager](https://longsizhuo.com/admin?tab=album), select an existing album under **Albums**, then drag in one or more photos. The first successful upload supplies the cover for an empty album. Use **Set cover** to change it.
+
+The homepage shows the 12 most recent uploads across all albums. Changing the order inside an album does not change the homepage strip. Allow up to a minute for cached reads to expire. No rebuild is needed.
+
 ## Deployment
 The project builds to static files suitable for any static host. The optional backend for contact form submissions should be reachable at the configured API base URL.
 

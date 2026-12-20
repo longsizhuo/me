@@ -1,7 +1,7 @@
 import { Suspense, useEffect } from "react";
 import { motion, AnimatePresence } from "motion/react";
 import { useTranslation } from "react-i18next";
-import { BrowserRouter as Router, Routes, Route, useLocation, useParams } from "react-router-dom";
+import { BrowserRouter as Router, Routes, Route, useLocation, useMatch, useParams } from "react-router-dom";
 import i18n, { type Lang } from "./i18n";
 import {
   About,
@@ -178,6 +178,14 @@ function HomePage() {
   );
 }
 
+// The draggable canvas captures clicks even on transparent pixels. Keep it
+// mounted on the homepage, away from album thumbnails and admin controls.
+function PublicMascot() {
+  const admin = useMatch("/admin");
+  const album = useMatch("/album/*");
+  return admin || album ? null : <Live2DMascot />;
+}
+
 function App() {
   return (
     <Router>
@@ -185,8 +193,7 @@ function App() {
       <HtmlLangSync />
       <CanonicalSync />
       <Analytics />
-      {/* 看板娘挂在路由外面：切换页面时不会重新加载 */}
-      <Live2DMascot />
+      <PublicMascot />
       <AnimatePresence mode="wait">
         <Suspense fallback={<div className="bg-primary min-h-screen" />}>
           <Routes>
