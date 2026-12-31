@@ -11,7 +11,7 @@ command -v jq >/dev/null 2>&1 || { echo "需要 jq（构建 JSON body），未�
 KEY="b142bdf8249264938e19661fd28a80be"
 HOST="longsizhuo.com"
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-SITEMAP="$SCRIPT_DIR/../public/sitemap.xml"
+SITEMAP="$SCRIPT_DIR/../dist/sitemap.xml"
 
 # URL 列表从 sitemap.xml 读取而不是写死：sitemap 现在 8 条会继续涨,
 # 写死的列表迟早会和它对不上。
