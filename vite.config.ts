@@ -5,8 +5,11 @@ import { geo } from "./scripts/geo.mjs";
 // @ts-expect-error Build-only ESM plugin, like geo above.
 import { githubProfile } from "./scripts/public-github.mjs";
 
+// @ts-expect-error Build-only ESM plugin, like geo above.
+import { seoRoutes } from "./scripts/seo-routes.mjs";
+
 export default defineConfig({
-  plugins: [react(), geo(), githubProfile()],
+  plugins: [react(), geo(), githubProfile(), seoRoutes()],
   assetsInclude: ["**/*.HEIC", "**/*.heic"],
   server: {
     host: "0.0.0.0",

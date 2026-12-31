@@ -3,6 +3,7 @@ import { motion, AnimatePresence } from "motion/react";
 import { useTranslation } from "react-i18next";
 import { BrowserRouter as Router, Routes, Route, useLocation, useMatch, useParams } from "react-router-dom";
 import i18n, { type Lang } from "./i18n";
+import { routeIndexPolicy, SITE } from "./seo-policy.js";
 import {
   About,
   Album,
@@ -57,24 +58,53 @@ function HtmlLangSync() {
   return null;
 }
 
-// ponytail: only /zh and /en need a self-referencing canonical (the crawler-folding
 function CanonicalSync() {
   const { pathname } = useLocation();
   useEffect(() => {
-    // 每条路由都写自引用 canonical，不只是语言路由。/album 和 /album/:slug
-    // 也在 sitemap 里，指向 / 会让它们被判为首页重复内容而永不收录。
-    // 静态壳里没有这个标签（见 index.html），所以缺省时要创建。
+    const policy = routeIndexPolicy(pathname);
     let canonical = document.querySelector('link[rel="canonical"]');
-    if (!canonical) {
-      canonical = document.createElement("link");
-      canonical.setAttribute("rel", "canonical");
-      document.head.appendChild(canonical);
+    if (policy.canonical) {
+      if (!canonical) {
+        canonical = document.createElement("link");
+        canonical.setAttribute("rel", "canonical");
+        document.head.appendChild(canonical);
+      }
+      canonical.setAttribute("href", policy.canonical);
+    } else {
+      canonical?.remove();
     }
-    canonical.setAttribute("href", `https://longsizhuo.com${pathname}`);
+    const oldRobots = document.querySelector('meta[name="robots"]');
+    if (policy.noindex) {
+      const robots = oldRobots ?? document.createElement("meta");
+      robots.setAttribute("name", "robots");
+      robots.setAttribute("content", "noindex");
+      if (!oldRobots) { document.head.appendChild(robots); }
+    } else {
+      oldRobots?.remove();
+    }
+    // Keep the initial HTML and JS canonical/hreflang signals consistent.
+    document.querySelectorAll('link[rel="alternate"][hreflang]').forEach(link => link.remove());
+    if (policy.home) {
+      for (const [lang, path] of [["zh-CN", "/"], ["en", "/en"], ["x-default", "/"]]) {
+        const link = document.createElement("link");
+        link.rel = "alternate";
+        link.hreflang = lang;
+        link.href = SITE + path;
+        document.head.appendChild(link);
+      }
+    }
+    const title = policy.path === "/en" ? "Sizhuo Long (Siz Long) | Frontend Engineer · Portfolio"
+      : policy.home ? "龙思卓 (Sizhuo Long) | 快手前端工程师 · 个人主页"
+      : policy.path === "/tools" ? "Tools. | Sizhuo Long"
+      : policy.path === "/album" || policy.albumDetail ? "Photo Album. | Sizhuo Long"
+      : policy.path === "/admin" || policy.path === "/album/admin" ? "Administration | Sizhuo Long"
+      : "Page not found | Sizhuo Long";
+    // A detailed album title was generated at build time. Keep it until
+    // the public API supplies the current album title on navigation.
+    if (!policy.albumDetail || !document.title.includes("· Photo Album")) { document.title = title; }
   }, [pathname]);
   return null;
 }
-
 function Analytics() {
   const location = useLocation();
   useEffect(() => {

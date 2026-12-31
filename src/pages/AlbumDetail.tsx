@@ -113,6 +113,21 @@ const AlbumDetail = () => {
   const [error, setError] = useState<Error | null>(null);
   const [loadingMore, setLoadingMore] = useState(false);
 
+  useEffect(() => {
+    if (notFound) {
+      let robots = document.querySelector('meta[name="robots"]');
+      if (!robots) {
+        robots = document.createElement("meta");
+        robots.setAttribute("name", "robots");
+        document.head.appendChild(robots);
+      }
+      robots.setAttribute("content", "noindex");
+      document.querySelector('link[rel="canonical"]')?.remove();
+      document.title = "Album not found | Sizhuo Long";
+    } else if (meta) {
+      document.title = meta.name + " · Photo Album | Sizhuo Long";
+    }
+  }, [meta, notFound]);
   const cursorRef = useRef<string | null>(null);
   const loadingRef = useRef(false);
   // Tracks which slug is currently "live". `loadMore` below is a

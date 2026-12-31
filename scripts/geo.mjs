@@ -309,7 +309,7 @@ export function geo() {
           // 用替换函数而不是替换字符串：替换内容由 i18n 文案生成，其中的
             // $& / $` / $\u0027 / $$ 在字符串形式下会被当成替换模式展开。
             .replace("<!--geo-jsonld-->", () => `<script type="application/ld+json">\n${jsonLd}\n</script>`)
-          .replace("<!--geo-->", () => `<style>${SHELL_STYLE}</style><div class="geo-loading" aria-hidden="true"></div>${renderShell(data)}`);
+          .replace("<!--geo-->", () => `<style>${SHELL_STYLE}</style><div class="geo-loading" aria-hidden="true"></div><!--route-shell-start-->${renderShell(data)}<!--route-shell-end-->`);
       },
     },
     generateBundle() {
